@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { JSDOM } from "jsdom";
+
+const dom = new JSDOM("<!doctype html><div id='app'></div>", { url: "http://localhost/", pretendToBeVisual: true });
+for (const key of ["window", "document", "Node", "Element", "HTMLElement", "Text", "Comment", "Event", "MouseEvent", "MutationObserver", "navigator", "DOMParser"]) {
+  Object.defineProperty(globalThis, key, { configurable: true, value: dom.window[key] });
+}
+globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
+globalThis.requestAnimationFrame = dom.window.requestAnimationFrame.bind(dom.window);
+globalThis.cancelAnimationFrame = dom.window.cancelAnimationFrame.bind(dom.window);
+const { mount, unmount, tick, flushSync } = await import("svelte");
+const { default: App } = await import("./.generated/App.client.mjs");
+const { default: StoreExample } = await import("./.generated/StoreExample.client.mjs");
+const { createEditorState } = await import("@gotipe/svelte");
+const { MinimalPreset } = await import("@gotipe/core/presets");
+const results = [];
+const target = document.querySelector("#app");
+const waitFor = async (predicate) => {
+  const deadline = Date.now() + 2000;
+  while (!predicate()) {
+    if (Date.now() >= deadline) throw new Error("Expected example state did not settle within two seconds");
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+  await tick();
+};
+const button = (label) => [...target.querySelectorAll("button")].find((item) => item.textContent.trim() === label);
+const click = async (label) => {
+  const item = button(label);
+  assert(item, `Missing button: ${label}`);
+  assert.equal(item.disabled, false, `Disabled button: ${label}`);
+  item.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  await tick();
+};
+const value = (label) => [...target.querySelectorAll("dl div")].find((item) => item.querySelector("dt")?.textContent === label)?.querySelector("dd")?.textContent;
+
+try {
+  const app = mount(App, { target });
+  flushSync();
+  assert.equal(value("Captured once"), "null");
+  assert.equal(value("Live store"), "creating");
+  assert.equal(value("Paragraphs"), "0");
+  assert.equal(button("Replace with two paragraphs").disabled, true);
+  results.push("Initial state: captured null, live creating, zero paragraphs and disabled replacement.");
+
+  await waitFor(() => value("Live store") === "ready");
+  assert.equal(value("Captured once"), "null");
+  assert.equal(value("Paragraphs"), "1");
+  await click("Replace with two paragraphs");
+  assert.equal(value("Paragraphs"), "2");
+  const snapshot = JSON.parse(target.querySelector("pre code").textContent);
+  assert.equal(snapshot.blocks.length, 2);
+  assert.deepEqual(snapshot.blocks.map((block) => block.content.map((span) => span.text).join("")), ["First.", "Second."]);
+  assert.equal(value("Captured once"), "null");
+  results.push("Live subscription changes one paragraph to two; JSON is actual editor output and captured value stays null.");
+
+  await click("Unmount component");
+  assert.equal(target.querySelector('[aria-label="Live editor store"]'), null);
+  assert.match(target.textContent, /Previous editor destroyed: yes/);
+  assert.equal(button("Unmount component").disabled, true);
+  await click("Mount fresh store");
+  await waitFor(() => value("Live store") === "ready");
+  assert.equal(value("Paragraphs"), "1");
+  assert.match(target.textContent, /Ready instances: 2/);
+  results.push("Unmount removes the child and observes destruction; remount creates a fresh one-paragraph document.");
+
+  await click("Try invalid document");
+  await waitFor(() => value("Live store") === "failed");
+  assert.match(target.querySelector('[role="alert"]').textContent, /Could not create the editor/);
+  assert.equal(button("Replace with two paragraphs").disabled, true);
+  assert.match(target.textContent, /Creation errors: 1/);
+  await click("Mount fresh store");
+  await waitFor(() => value("Live store") === "ready");
+  assert.equal(value("Paragraphs"), "1");
+  assert.equal(target.querySelector('[role="alert"]'), null);
+  await unmount(app);
+  assert.equal(target.textContent, "");
+  results.push("Real schema creation failure is visible, replacement stays disabled, and fresh mount recovers.");
+
+  const child = mount(StoreExample, { target });
+  await waitFor(() => child.store.editor !== null);
+  const store = child.store;
+  const retired = store.editor;
+  const observed = [];
+  const off = store.subscribe((state) => observed.push(state));
+  await unmount(child);
+  assert.equal(retired.isDestroyed, true);
+  assert.equal(store.editor, null);
+  assert.equal(store.state, undefined);
+  assert.equal(observed.at(-1).editor, null);
+  off();
+  results.push("Component cleanup destroys the actual editor and publishes the null/undefined terminal store state.");
+
+  const lifecycle = [];
+  let lateEditor;
+  const late = createEditorState({ extensions: [MinimalPreset], engine: "js", onCreate: ({ editor }) => { lateEditor = editor; lifecycle.push("created"); }, onDestroy: () => lifecycle.push("destroyed") });
+  const lateValues = [];
+  const stopLate = late.subscribe((state) => lateValues.push(state));
+  late.destroy();
+  await waitFor(() => lifecycle.includes("destroyed"));
+  assert.deepEqual(lifecycle, ["created", "destroyed"]);
+  assert.equal(lateEditor.isDestroyed, true);
+  assert(lateValues.every((state) => state.editor === null));
+  stopLate();
+  results.push("Destroy before initialization settles retires the late editor without exposing it through the store.");
+
+  const errors = [];
+  const failed = createEditorState({ extensions: [MinimalPreset], engine: "js", content: { version: 1, blocks: [{ id: "bad", type: "not-in-schema", attrs: {}, content: [], children: [] }] }, onError: (error) => errors.push(error) });
+  await waitFor(() => failed.error !== null);
+  assert.equal(failed.error.code, "VALIDATION_ERROR");
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0], failed.error);
+  assert.equal(failed.editor, null);
+  failed.destroy();
+  results.push("Invalid schema reports the same VALIDATION_ERROR once through onError and the store.");
+
+  await mkdir("output", { recursive: true });
+  await writeFile("output/client.json", `${JSON.stringify({ passed: results.length, results, environment: "Svelte client runtime in jsdom; not native browser acceptance" }, null, 2)}\n`);
+  console.log(results.join("\n"));
+} finally {
+  dom.window.close();
+}

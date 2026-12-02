@@ -1,0 +1,86 @@
+# GoTipe + Svelte: read the live editor store
+
+A small Svelte 5 example for an editor that appears to stay `null`. It shows creation,
+live store updates and cleanup. It has no editable document renderer.
+
+[Open the live demo](https://veniameen.github.io/gotipe-svelte-store-example/).
+
+## Run
+
+Use Node.js **24.12.0** (also recorded in `.nvmrc`), npm and Git:
+
+```sh
+git clone https://github.com/veniameen/gotipe-svelte-store-example.git
+cd gotipe-svelte-store-example
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+npm run preview
+```
+
+Open `http://127.0.0.1:5490/`. To use another port: `npm run preview -- 5491`.
+Stop the preview with Ctrl+C. `npm run build` rebuilds the static `dist/` directory;
+restart the preview after a build. No Python, account, API key or backend is needed.
+
+## Try it
+
+1. Compare **Captured once: null** with **Live store: ready** and **Paragraphs: 1**.
+2. Click **Replace with two paragraphs**. The count becomes 2 and the read-only JSON
+   contains `First.` and `Second.`. The captured value stays null.
+3. **Unmount component** removes the child. The previous editor should report destroyed.
+   **Mount fresh store** creates another editor with the original one-paragraph document.
+4. **Try invalid document** supplies an unregistered block type. The actual creation
+   error appears and replacement is disabled. Mount a fresh store to recover.
+
+The controls discard the current document. Nothing is saved or sent to a service.
+
+## The integration point
+
+`StoreExample.svelte` deliberately includes the one-time read:
+
+```js
+const { editor: capturedEditor } = store;
+```
+
+Use `$store.editor` and `$store.state` in a Svelte template to follow updates. Reading
+`store.editor` later gets its current value, but an ordinary getter read does not subscribe.
+Imperative consumers can call `store.subscribe(...)` and retain its unsubscribe function.
+
+The child owns one `createEditorState` call. It removes its manual observer and calls
+`store.destroy()` in `onDestroy`; Svelte manages the template's `$store` subscription.
+The parent only mounts/unmounts the child and displays the actual cleanup result.
+Options apply at creation. Recovery creates a new store rather than changing options on
+the failed instance. Creation errors are separate from an editor that is still starting.
+
+The JavaScript engine is explicit. Initial strings and `setContent` strings are HTML,
+not Markdown. This example does not test typing, selection, IME, hydration, persistence
+or a cross-browser matrix. Svelte's adapter supplies state and lifecycle; a document
+renderer would be additional application code.
+
+## Package and checks
+
+Runtime pins: `@gotipe/core` **0.1.6**, `@gotipe/svelte` **0.1.1**, Svelte **5.59.2**.
+Build/test pins: esbuild **0.28.1**, jsdom **26.1.0**. The lockfile records the complete
+dependency tree, including GoTipe Markdown **0.1.3**. The package is private to prevent
+accidental npm publication.
+
+`npm test` builds both Svelte components, runs the actual client runtime in jsdom,
+and checks a separate server render without DOM globals. Client cases cover pending
+and ready state, replacement, unmount/remount, visible failure/recovery, actual editor
+destruction, late initialization after destroy, and the creation-error callback.
+These are consumer checks, not GoTipe library CI or native-browser evidence.
+
+Generated test modules stay in `.generated/`, results in `output/`, and browser assets in
+`dist/`; all are ignored. Only the browser assets belong in static hosting. The plain
+compiler/esbuild setup keeps this troubleshooting example small; it is not a SvelteKit starter.
+
+## License and disclosure
+
+Original example code and CSS are MIT-licensed; see `LICENSE`. GoTipe core and the Svelte
+adapter are MIT. GoTipe's ready-made editor UI and themes have separate commercial
+licenses and are not imported here. Dependency packages retain their own licenses.
+
+Maintained by a GoTipe maintainer with AI assistance.
+
+- [Svelte integration guide](https://gotipe.com/docs/frameworks/svelte-solid/)
+- [GoTipe source](https://github.com/veniameen/gotipe)
+- [Licensing](https://gotipe.com/docs/resources/licensing/)

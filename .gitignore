@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.generated/
+output/
+.DS_Store

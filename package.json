@@ -1,0 +1,25 @@
+{
+  "name": "gotipe-svelte-store-example",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A small Svelte 5 example of live GoTipe store values, creation errors and cleanup.",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run build && npm run test:client && npm run test:server",
+    "test:client": "node --conditions=browser test-client.mjs",
+    "test:server": "node test-server.mjs",
+    "preview": "node preview.mjs"
+  },
+  "dependencies": {
+    "@gotipe/core": "0.1.6",
+    "@gotipe/svelte": "0.1.1",
+    "svelte": "5.59.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1",
+    "jsdom": "26.1.0"
+  }
+}
