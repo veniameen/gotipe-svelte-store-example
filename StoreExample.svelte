@@ -2,6 +2,7 @@
   import { MinimalPreset } from "@gotipe/core/presets";
   import { createEditorState } from "@gotipe/svelte";
   import { onDestroy } from "svelte";
+  import SharedStoreView from "./SharedStoreView.svelte";
 
   export let invalidDocument = false;
   export let onready;
@@ -19,6 +20,7 @@
 
   // Deliberately capture once so the difference from $store is visible.
   const { editor: capturedEditor } = store;
+  let showFirstView = true;
   let announcedEditor = null;
   const unsubscribe = store.subscribe(({ editor }) => {
     if (editor && editor !== announcedEditor) {
@@ -54,4 +56,13 @@
   <h3>Current document JSON</h3>
   <p>This is read-only output from the editor, not an editable document surface.</p>
   <pre aria-label="Current document JSON"><code>{$store.editor ? JSON.stringify($store.editor.getJSON(), null, 2) : "No editor yet."}</code></pre>
+  <h3>Two views, one editor</h3>
+  <p>Add a paragraph from either view and watch both counts. Remove the first view and try another edit in the second.</p>
+  <button type="button" onclick={() => { showFirstView = !showFirstView; }}>
+    {showFirstView ? "Remove first view" : "Restore first view"}
+  </button>
+  {#if showFirstView}
+    <SharedStoreView {store} name="First view" />
+  {/if}
+  <SharedStoreView {store} name="Second view" />
 </section>

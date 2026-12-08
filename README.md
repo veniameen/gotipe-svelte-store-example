@@ -30,6 +30,10 @@ restart the preview after a build. No Python, account, API key or backend is nee
    **Mount fresh store** creates another editor with the original one-paragraph document.
 4. **Try invalid document** supplies an unregistered block type. The actual creation
    error appears and replacement is disabled. Mount a fresh store to recover.
+5. From a fresh mount, find **Two views, one editor**. Choose **Add paragraph** in
+   the first view. Both counts reach 2. Choose **Remove first view**, then **Add
+   paragraph** in the second. Its count reaches 3. **Restore first view** shows
+   the same 3 paragraphs. **Unmount component** destroys the shared editor.
 
 The controls discard the current document. Nothing is saved or sent to a service.
 
@@ -45,9 +49,12 @@ Use `$store.editor` and `$store.state` in a Svelte template to follow updates. R
 `store.editor` later gets its current value, but an ordinary getter read does not subscribe.
 Imperative consumers can call `store.subscribe(...)` and retain its unsubscribe function.
 
-The child owns one `createEditorState` call. It removes its manual observer and calls
-`store.destroy()` in `onDestroy`; Svelte manages the template's `$store` subscription.
-The parent only mounts/unmounts the child and displays the actual cleanup result.
+`StoreExample.svelte` creates one store and passes it to both instances of
+[`SharedStoreView.svelte`](./SharedStoreView.svelte). Each view calls
+`store.subscribe(...)` in a Svelte effect and returns the unsubscribe function.
+Removing a view detaches only that subscription. The sibling can keep editing.
+When the app unmounts `StoreExample`, that owner releases its observer and calls
+`store.destroy()`. Svelte manages the owner's separate template subscription.
 Options apply at creation. Recovery creates a new store rather than changing options on
 the failed instance. Creation errors are separate from an editor that is still starting.
 
@@ -63,10 +70,11 @@ Build/test pins: esbuild **0.28.1**, jsdom **26.1.0**. The lockfile records the 
 dependency tree, including GoTipe Markdown **0.1.3**. The package is private to prevent
 accidental npm publication.
 
-`npm test` builds both Svelte components, runs the actual client runtime in jsdom,
+`npm test` builds the Svelte components, runs the actual client runtime in jsdom,
 and checks a separate server render without DOM globals. Client cases cover pending
 and ready state, replacement, unmount/remount, visible failure/recovery, actual editor
-destruction, late initialization after destroy, and the creation-error callback.
+destruction, independent view cleanup, edits through the remaining view, late
+initialization after destroy, and the creation-error callback.
 These are consumer checks, not GoTipe library CI or native-browser evidence.
 
 Generated test modules stay in `.generated/`, results in `output/`, and browser assets in

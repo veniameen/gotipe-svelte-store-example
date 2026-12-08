@@ -5,12 +5,13 @@ import { build } from "esbuild";
 const warnings = [];
 await rm("dist", { recursive: true, force: true });
 await Promise.all([".generated", "dist", "output"].map((path) => mkdir(path, { recursive: true })));
-for (const name of ["App", "StoreExample"]) {
+const components = ["App", "StoreExample", "SharedStoreView"];
+for (const name of components) {
   const source = await readFile(`${name}.svelte`, "utf8");
   for (const generate of ["client", "server"]) {
     const result = compile(source, { filename: `${name}.svelte`, generate, dev: false });
     warnings.push(...result.warnings.map(({ code, message }) => ({ name, generate, code, message })));
-    const code = result.js.code.replaceAll('./StoreExample.svelte', `./StoreExample.${generate}.mjs`);
+    const code = result.js.code.replace(/(\.\/\w+)\.svelte(?=['"])/g, `$1.${generate}.mjs`);
     await writeFile(`.generated/${name}.${generate}.mjs`, code);
   }
 }

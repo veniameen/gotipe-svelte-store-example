@@ -12,6 +12,7 @@ globalThis.cancelAnimationFrame = dom.window.cancelAnimationFrame.bind(dom.windo
 const { mount, unmount, tick, flushSync } = await import("svelte");
 const { default: App } = await import("./.generated/App.client.mjs");
 const { default: StoreExample } = await import("./.generated/StoreExample.client.mjs");
+const { default: SharedStoreView } = await import("./.generated/SharedStoreView.client.mjs");
 const { createEditorState } = await import("@gotipe/svelte");
 const { MinimalPreset } = await import("@gotipe/core/presets");
 const results = [];
@@ -81,6 +82,47 @@ try {
   await waitFor(() => child.store.editor !== null);
   const store = child.store;
   const retired = store.editor;
+  const view = (name) => target.querySelector(`[role="group"][aria-label="${name}"]`);
+  const count = (name) => view(name).querySelector("output").textContent;
+  const edit = async (name) => {
+    view(name).querySelector("button").click();
+    await tick();
+  };
+  await edit("First view");
+  assert.equal(count("First view"), "2");
+  assert.equal(count("Second view"), "2");
+  await click("Remove first view");
+  assert.equal(view("First view"), null);
+  assert.equal(store.editor, retired);
+  assert.equal(retired.isDestroyed, false);
+  await edit("Second view");
+  assert.equal(count("Second view"), "3");
+  assert.equal(store.state.blocks.length, 3);
+  await click("Restore first view");
+  assert.equal(count("First view"), "3");
+  results.push("Two views share an editor. The survivor edits after its sibling unmounts and the restored view reads the latest count.");
+
+  // Exercise the real child through its public store prop and observe the
+  // exact manual subscription that must be released when it unmounts.
+  let deliveries = 0;
+  let cleanups = 0;
+  const observedStore = {
+    subscribe(listener) {
+      const off = store.subscribe((snapshot) => { deliveries += 1; listener(snapshot); });
+      return () => { cleanups += 1; off(); };
+    },
+  };
+  const observer = mount(SharedStoreView, { target, props: { store: observedStore, name: "Observer" } });
+  await tick();
+  assert(deliveries > 0);
+  await unmount(observer);
+  assert.equal(cleanups, 1);
+  const before = deliveries;
+  await edit("Second view");
+  assert.equal(count("Second view"), "4");
+  assert.equal(deliveries, before);
+  results.push("Unmount unsubscribes its child exactly once. A later edit reaches the remaining view only.");
+
   const observed = [];
   const off = store.subscribe((state) => observed.push(state));
   await unmount(child);
