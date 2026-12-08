@@ -8,6 +8,7 @@ const files = new Map([
   ["/index.html", ["index.html", "text/html; charset=utf-8"]],
   ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
+  ["/media/shared-store.mp4", ["media/shared-store.mp4", "video/mp4"]],
 ]);
 const content = new Map();
 for (const [path, [file, type]] of files) content.set(path, { bytes: await readFile(`dist/${file}`), type });

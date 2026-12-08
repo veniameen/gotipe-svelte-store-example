@@ -3,7 +3,8 @@
 A small Svelte 5 example for an editor that appears to stay `null`. It shows creation,
 live store updates and cleanup. It has no editable document renderer.
 
-[Open the live demo](https://veniameen.github.io/gotipe-svelte-store-example/).
+[Open the live demo](https://veniameen.github.io/gotipe-svelte-store-example/) or
+[watch two views share one editor (17-second video)](https://veniameen.github.io/gotipe-svelte-store-example/media/shared-store.mp4).
 
 ## Run
 

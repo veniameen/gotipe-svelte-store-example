@@ -26,4 +26,5 @@ await build({
   define: { "process.env.NODE_ENV": '"production"' },
 });
 await Promise.all(["index.html", "styles.css"].map((file) => cp(file, `dist/${file}`)));
+await cp("media", "dist/media", { recursive: true });
 console.log("Built the static browser example and separate client/server test modules; no compiler warnings.");
