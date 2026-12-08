@@ -38,6 +38,9 @@ restart the preview after a build. No Python, account, API key or backend is nee
 
 The controls discard the current document. Nothing is saved or sent to a service.
 
+[Report a demo result](https://github.com/veniameen/gotipe-svelte-store-example/issues)
+with your browser and the paragraph count you saw after removing the first view.
+
 ## The integration point
 
 `StoreExample.svelte` deliberately includes the one-time read:
