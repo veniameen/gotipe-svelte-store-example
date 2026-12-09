@@ -35,6 +35,7 @@ restart the preview after a build. No Python, account, API key or backend is nee
    the first view. Both counts reach 2. Choose **Remove first view**, then **Add
    paragraph** in the second. Its count reaches 3. **Restore first view** shows
    the same 3 paragraphs. **Unmount component** destroys the shared editor.
+   To use this pattern in your app, see [Share one Svelte store between two views](https://gotipe.com/docs/frameworks/svelte-solid/?utm_source=github&utm_medium=referral&utm_campaign=svelte_shared_store#share-one-svelte-store-between-two-views).
 
 The controls discard the current document. Nothing is saved or sent to a service.
 

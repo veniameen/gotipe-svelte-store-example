@@ -63,7 +63,7 @@
   <footer>
     <p>This example has no editable renderer, persistence, backend or analytics.</p>
     <p>The example, GoTipe core and Svelte adapter are MIT-licensed. GoTipe's ready-made editor UI and themes have separate commercial licenses and are not included.</p>
-    <p><a href="https://gotipe.com/docs/frameworks/svelte-solid/">Svelte integration guide</a> · <a href="https://github.com/veniameen/gotipe-svelte-store-example">Example source</a> · <a href="https://github.com/veniameen/gotipe-svelte-store-example/issues">Report a demo result</a> · <a href="https://github.com/veniameen/gotipe">GoTipe source</a> · <a href="https://gotipe.com/docs/resources/licensing/">Licensing</a></p>
+    <p><a href="https://gotipe.com/docs/frameworks/svelte-solid/?utm_source=github_pages&utm_medium=referral&utm_campaign=svelte_shared_store#share-one-svelte-store-between-two-views">Share one Svelte store between two views</a> · <a href="https://github.com/veniameen/gotipe-svelte-store-example">Example source</a> · <a href="https://github.com/veniameen/gotipe-svelte-store-example/issues">Report a demo result</a> · <a href="https://github.com/veniameen/gotipe">GoTipe source</a> · <a href="https://gotipe.com/docs/resources/licensing/">Licensing</a></p>
     <p>Maintained by a GoTipe maintainer with AI assistance.</p>
   </footer>
 </main>
