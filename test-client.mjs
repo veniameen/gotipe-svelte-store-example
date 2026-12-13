@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
 const dom = new JSDOM("<!doctype html><div id='app'></div>", { url: "http://localhost/", pretendToBeVisual: true });
@@ -74,6 +74,15 @@ try {
   await waitFor(() => value("Live store") === "ready");
   assert.equal(value("Paragraphs"), "1");
   assert.equal(target.querySelector('[role="alert"]'), null);
+  const template = "demo_result.yml";
+  const reportUrl = `https://github.com/veniameen/gotipe-svelte-store-example/issues/new?template=${template}`;
+  const report = [...target.querySelectorAll("a")].find((link) => link.textContent === "Report a demo result");
+  assert.equal(report?.href, reportUrl);
+  const readme = await readFile(new URL("./README.md", import.meta.url), "utf8");
+  assert.ok(readme.includes(`[Report a demo result](${reportUrl})`));
+  await access(new URL(`./.github/ISSUE_TEMPLATE/${template}`, import.meta.url));
+  results.push("The demo and README open the same result form from this repository.");
+
   await unmount(app);
   assert.equal(target.textContent, "");
   results.push("Real schema creation failure is visible, replacement stays disabled, and fresh mount recovers.");
@@ -93,6 +102,7 @@ try {
   assert.equal(count("Second view"), "2");
   await click("Remove first view");
   assert.equal(view("First view"), null);
+  assert.equal(count("Second view"), "2");
   assert.equal(store.editor, retired);
   assert.equal(retired.isDestroyed, false);
   await edit("Second view");
@@ -100,6 +110,7 @@ try {
   assert.equal(store.state.blocks.length, 3);
   await click("Restore first view");
   assert.equal(count("First view"), "3");
+  assert.equal(count("Second view"), "3");
   results.push("Two views share an editor. The survivor edits after its sibling unmounts and the restored view reads the latest count.");
 
   // Exercise the real child through its public store prop and observe the

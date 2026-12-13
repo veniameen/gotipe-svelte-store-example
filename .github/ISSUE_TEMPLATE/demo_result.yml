@@ -1,0 +1,34 @@
+name: Svelte demo result
+description: Share what happened when you tried the shared editor or ran into a problem.
+title: "[Svelte demo] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Leave out private documents, credentials and customer data.
+        You can report a working run, a different result or a step you could not complete.
+        For a security issue, [report it privately](https://github.com/veniameen/gotipe/security/advisories/new).
+  - type: dropdown
+    id: setup
+    attributes:
+      label: Where did you try the example?
+      options:
+        - Hosted demo
+        - Local copy
+        - My own Svelte app
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+      description: |
+        For the two-view example, add a paragraph in the first view and remove that view.
+        What count did the second view show immediately and after you clicked Add paragraph there?
+        If you stopped earlier or tried something else, describe that step instead.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser or Node.js version, if known

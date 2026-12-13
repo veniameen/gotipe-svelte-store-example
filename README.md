@@ -32,15 +32,16 @@ restart the preview after a build. No Python, account, API key or backend is nee
 4. **Try invalid document** supplies an unregistered block type. The actual creation
    error appears and replacement is disabled. Mount a fresh store to recover.
 5. From a fresh mount, find **Two views, one editor**. Choose **Add paragraph** in
-   the first view. Both counts reach 2. Choose **Remove first view**, then **Add
-   paragraph** in the second. Its count reaches 3. **Restore first view** shows
-   the same 3 paragraphs. **Unmount component** destroys the shared editor.
+   the first view. Both counts reach 2. Choose **Remove first view**. The second
+   view still shows 2. Choose **Add paragraph** in that view to reach 3.
+   **Restore first view** shows the same 3 paragraphs. **Unmount component** destroys the shared editor.
    To use this pattern in your app, see [Share one Svelte store between two views](https://gotipe.com/docs/frameworks/svelte-solid/?utm_source=github&utm_medium=referral&utm_campaign=svelte_shared_store#share-one-svelte-store-between-two-views).
 
 The controls discard the current document. Nothing is saved or sent to a service.
 
-[Report a demo result](https://github.com/veniameen/gotipe-svelte-store-example/issues)
-with your browser and the paragraph count you saw after removing the first view.
+[Report a demo result](https://github.com/veniameen/gotipe-svelte-store-example/issues/new?template=demo_result.yml)
+on GitHub. Include the two counts from the second view or the step where you got stuck.
+The form is public. Leave out private documents and credentials.
 
 ## The integration point
 
