@@ -43,6 +43,9 @@ The controls discard the current document. Nothing is saved or sent to a service
 on GitHub. Include the two counts from the second view or the step where you got stuck.
 The form is public. Leave out private documents and credentials.
 
+The static page explains the store and links to the guide and report form before
+the component mounts. With JavaScript disabled, the video remains available.
+
 ## The integration point
 
 `StoreExample.svelte` deliberately includes the one-time read:
@@ -76,7 +79,7 @@ Build/test pins: esbuild **0.28.1**, jsdom **26.1.0**. The lockfile records the 
 dependency tree, including GoTipe Markdown **0.1.3**. The package is private to prevent
 accidental npm publication.
 
-`npm test` builds the Svelte components, runs the actual client runtime in jsdom,
+`npm test` builds the components, checks the static HTML, runs the Svelte client in jsdom,
 and checks a separate server render without DOM globals. Client cases cover pending
 and ready state, replacement, unmount/remount, visible failure/recovery, actual editor
 destruction, independent view cleanup, edits through the remaining view, late

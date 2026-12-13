@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 
-const dom = new JSDOM("<!doctype html><div id='app'></div>", { url: "http://localhost/", pretendToBeVisual: true });
+const html = await readFile(new URL("./dist/index.html", import.meta.url), "utf8");
+const page = "https://veniameen.github.io/gotipe-svelte-store-example/";
+const dom = new JSDOM(html, { url: page, pretendToBeVisual: true });
 for (const key of ["window", "document", "Node", "Element", "HTMLElement", "Text", "Comment", "Event", "MouseEvent", "MutationObserver", "navigator", "DOMParser"]) {
   Object.defineProperty(globalThis, key, { configurable: true, value: dom.window[key] });
 }
@@ -36,7 +38,35 @@ const click = async (label) => {
 const value = (label) => [...target.querySelectorAll("dl div")].find((item) => item.querySelector("dt")?.textContent === label)?.querySelector("dd")?.textContent;
 
 try {
+  const header = document.querySelector("main > header");
+  const footer = document.querySelector("main > footer");
+  assert.ok(header && footer, "Missing the initial explanation or footer");
+  assert.match(header.textContent, /const \{ editor \} = store/);
+  assert.match(header.textContent, /\$store\.editor/);
+  assert.match(footer.textContent, /AI assistance/);
+  assert.match(footer.textContent, /commercial licenses/);
+  assert.equal(target.childElementCount, 0);
+  assert.ok(document.querySelector("noscript a").href.endsWith("/media/shared-store.mp4"));
+  const links = [...footer.querySelectorAll("a")].map((link) => link.href);
+  assert.ok(links.includes("https://gotipe.com/docs/frameworks/svelte-solid/?utm_source=github_pages&utm_medium=referral&utm_campaign=svelte_shared_store#share-one-svelte-store-between-two-views"));
+  assert.ok(links.includes("https://gotipe.com/docs/resources/licensing/"));
+
+  const meta = (key) => document.querySelector(`meta[name="${key}"], meta[property="${key}"]`)?.content;
+  assert.equal(document.querySelector('link[rel="canonical"]').href, page);
+  assert.equal(meta("og:url"), page);
+  assert.match(meta("description"), /Svelte 5/);
+  assert.equal(meta("twitter:card"), "summary_large_image");
+  for (const channel of ["og", "twitter"]) {
+    assert.equal(meta(`${channel}:title`), document.title);
+    assert.equal(meta(`${channel}:description`), meta("description"));
+    assert.equal(meta(`${channel}:image`), "https://gotipe.com/brand/social-preview.png");
+    assert.match(meta(`${channel}:image:alt`), /GoTipe/);
+  }
+  results.push("The generated page includes the store explanation, guide and sharing metadata before mounting.");
+
   const app = mount(App, { target });
+  assert.equal(document.querySelectorAll("h1").length, 1);
+  assert.equal(document.querySelectorAll("footer").length, 1);
   flushSync();
   assert.equal(value("Captured once"), "null");
   assert.equal(value("Live store"), "creating");
@@ -76,7 +106,7 @@ try {
   assert.equal(target.querySelector('[role="alert"]'), null);
   const template = "demo_result.yml";
   const reportUrl = `https://github.com/veniameen/gotipe-svelte-store-example/issues/new?template=${template}`;
-  const report = [...target.querySelectorAll("a")].find((link) => link.textContent === "Report a demo result");
+  const report = [...footer.querySelectorAll("a")].find((link) => link.textContent === "Report a demo result");
   assert.equal(report?.href, reportUrl);
   const readme = await readFile(new URL("./README.md", import.meta.url), "utf8");
   assert.ok(readme.includes(`[Report a demo result](${reportUrl})`));

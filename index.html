@@ -3,12 +3,52 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A runnable Svelte 5 example of GoTipe store subscription, creation errors and component cleanup.">
     <title>GoTipe + Svelte: read the live editor store</title>
+    <meta name="description" content="See how two Svelte 5 views share a GoTipe editor store, why a captured value stays null and how subscriptions stop on unmount.">
+    <link rel="canonical" href="https://veniameen.github.io/gotipe-svelte-store-example/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="GoTipe">
+    <meta property="og:url" content="https://veniameen.github.io/gotipe-svelte-store-example/">
+    <meta property="og:title" content="GoTipe + Svelte: read the live editor store">
+    <meta property="og:description" content="See how two Svelte 5 views share a GoTipe editor store, why a captured value stays null and how subscriptions stop on unmount.">
+    <meta property="og:image" content="https://gotipe.com/brand/social-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="GoTipe homepage with the headline “Your editor. Your engine. Your rules.”">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="GoTipe + Svelte: read the live editor store">
+    <meta name="twitter:description" content="See how two Svelte 5 views share a GoTipe editor store, why a captured value stays null and how subscriptions stop on unmount.">
+    <meta name="twitter:image" content="https://gotipe.com/brand/social-preview.png">
+    <meta name="twitter:image:alt" content="GoTipe homepage with the headline “Your editor. Your engine. Your rules.”">
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
-    <div id="app"></div>
+    <main>
+      <header>
+        <p>GoTipe · Svelte 5</p>
+        <h1>Read the live editor store</h1>
+        <p>A small example of asynchronous creation, subscriptions and component cleanup.</p>
+        <p><code>const { editor } = store</code> captures a value once. Use <code>$store.editor</code> in a Svelte template to observe updates.</p>
+      </header>
+
+      <div id="app"></div>
+      <noscript>
+        <p>Enable JavaScript to try the store or <a href="./media/shared-store.mp4">watch the 17-second demonstration</a>.</p>
+      </noscript>
+
+      <footer>
+        <p>This example has no editable renderer, persistence, backend or analytics.</p>
+        <p>The example, GoTipe core and Svelte adapter are MIT-licensed. GoTipe's ready-made editor UI and themes have separate commercial licenses and are not included.</p>
+        <p>
+          <a href="https://gotipe.com/docs/frameworks/svelte-solid/?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=svelte_shared_store#share-one-svelte-store-between-two-views">Share one Svelte store between two views</a>
+          · <a href="https://github.com/veniameen/gotipe-svelte-store-example">Example source</a>
+          · <a href="https://github.com/veniameen/gotipe-svelte-store-example/issues/new?template=demo_result.yml">Report a demo result</a>
+          · <a href="https://github.com/veniameen/gotipe">GoTipe source</a>
+          · <a href="https://gotipe.com/docs/resources/licensing/">Licensing</a>
+        </p>
+        <p>Maintained by a GoTipe maintainer with AI assistance.</p>
+      </footer>
+    </main>
     <script type="module" src="./app.js"></script>
   </body>
 </html>
