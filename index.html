@@ -20,6 +20,7 @@
     <meta name="twitter:description" content="See how two Svelte 5 views share a GoTipe editor store, why a captured value stays null and how subscriptions stop on unmount.">
     <meta name="twitter:image" content="https://gotipe.com/brand/social-preview.png">
     <meta name="twitter:image:alt" content="GoTipe homepage with the headline “Your editor. Your engine. Your rules.”">
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
@@ -27,7 +28,7 @@
       <header>
         <p>GoTipe · Svelte 5</p>
         <h1>Read the live editor store</h1>
-        <p>A small example of asynchronous creation, subscriptions and component cleanup.</p>
+        <p>Try the controls below or <a href="{{PLAYGROUND_URL}}">edit the code in Svelte Playground</a>.</p>
         <p><code>const { editor } = store</code> captures a value once. Use <code>$store.editor</code> in a Svelte template to observe updates.</p>
       </header>
 

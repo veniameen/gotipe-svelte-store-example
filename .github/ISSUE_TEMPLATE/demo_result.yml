@@ -14,6 +14,7 @@ body:
       label: Where did you try the example?
       options:
         - Hosted demo
+        - Svelte Playground
         - Local copy
         - My own Svelte app
     validations:
@@ -23,7 +24,8 @@ body:
     attributes:
       label: What happened?
       description: |
-        For the two-view example, add a paragraph in the first view and remove that view.
+        If you changed the starting text in the Playground, include the initial count.
+        Add a paragraph in the first view and remove that view.
         What count did the second view show immediately and after you clicked Add paragraph there?
         If you stopped earlier or tried something else, describe that step instead.
     validations:

@@ -8,7 +8,7 @@
   "engines": { "node": "24.x" },
   "scripts": {
     "build": "node build.mjs",
-    "test": "npm run build && npm run test:client && npm run test:server",
+    "test": "npm run build && node test-playground.mjs && npm run test:client && npm run test:server",
     "test:client": "node --conditions=browser test-client.mjs",
     "test:server": "node test-server.mjs",
     "preview": "node preview.mjs"

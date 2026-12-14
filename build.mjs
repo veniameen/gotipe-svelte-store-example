@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { compile } from "svelte/compiler";
 import { build } from "esbuild";
+import { playgroundUrl } from "./playground.mjs";
 
 const warnings = [];
 await rm("dist", { recursive: true, force: true });
@@ -25,6 +26,9 @@ await build({
   outfile: "dist/app.js",
   define: { "process.env.NODE_ENV": '"production"' },
 });
-await Promise.all(["index.html", "styles.css"].map((file) => cp(file, `dist/${file}`)));
+const html = await readFile("index.html", "utf8");
+const playground = await playgroundUrl();
+await writeFile("dist/index.html", html.replace("{{PLAYGROUND_URL}}", playground));
+await cp("styles.css", "dist/styles.css");
 await cp("media", "dist/media", { recursive: true });
 console.log("Built the static browser example and separate client/server test modules; no compiler warnings.");
