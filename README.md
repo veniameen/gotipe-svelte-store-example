@@ -8,19 +8,33 @@ live store updates and cleanup. It has no editable document renderer.
 
 ## Run
 
-Use Node.js **24.12.0** (also recorded in `.nvmrc`), npm and Git:
+Use Node.js **24.12.0** (also recorded in `.nvmrc`) and npm.
+
+[Download the source ZIP](https://github.com/veniameen/gotipe-svelte-store-example/archive/refs/heads/main.zip),
+extract it and open a terminal in `gotipe-svelte-store-example-main`, the folder
+containing `package.json`. This works without Git or a GitHub account.
+
+If you prefer Git, clone the repository instead.
 
 ```sh
 git clone https://github.com/veniameen/gotipe-svelte-store-example.git
 cd gotipe-svelte-store-example
+```
+
+From either project folder, install the dependencies, run the checks and start the preview.
+
+```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm test
 npm run preview
 ```
 
-Open `http://127.0.0.1:5490/`. To use another port: `npm run preview -- 5491`.
-Stop the preview with Ctrl+C. `npm run build` rebuilds the static `dist/` directory;
-restart the preview after a build. No Python, account, API key or backend is needed.
+Open `http://127.0.0.1:5490/`. To use another port, run `npm run preview -- 5491`.
+Stop the preview with Ctrl+C. After a change, run `npm run build` and restart
+the preview. No Python, API key or backend is needed.
+
+The GitHub Actions workflow runs the checks in copies too. Only the original
+`veniameen/gotipe-svelte-store-example` repository publishes the demo to GitHub Pages.
 
 ## Try it
 
