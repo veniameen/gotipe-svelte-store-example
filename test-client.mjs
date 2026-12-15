@@ -5,13 +5,14 @@ import { JSDOM } from "jsdom";
 const html = await readFile(new URL("./dist/index.html", import.meta.url), "utf8");
 const page = "https://veniameen.github.io/gotipe-svelte-store-example/";
 const dom = new JSDOM(html, { url: page, pretendToBeVisual: true });
-for (const key of ["window", "document", "Node", "Element", "HTMLElement", "Text", "Comment", "Event", "MouseEvent", "MutationObserver", "navigator", "DOMParser"]) {
+for (const key of ["window", "document", "Node", "Element", "HTMLElement", "Text", "Comment", "Event", "MouseEvent", "MutationObserver", "AbortController", "AbortSignal", "navigator", "DOMParser"]) {
   Object.defineProperty(globalThis, key, { configurable: true, value: dom.window[key] });
 }
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
 globalThis.requestAnimationFrame = dom.window.requestAnimationFrame.bind(dom.window);
 globalThis.cancelAnimationFrame = dom.window.cancelAnimationFrame.bind(dom.window);
 const { mount, unmount, tick, flushSync } = await import("svelte");
+const { default: Typing } = await import("./.generated/Typing.client.mjs");
 const { default: App } = await import("./.generated/App.client.mjs");
 const { default: StoreExample } = await import("./.generated/StoreExample.client.mjs");
 const { default: SharedStoreView } = await import("./.generated/SharedStoreView.client.mjs");
@@ -77,7 +78,13 @@ try {
   await waitFor(() => value("Live store") === "ready");
   assert.equal(value("Captured once"), "null");
   assert.equal(value("Paragraphs"), "1");
+  const jump = () => target.querySelector('a[href="#two-views"]');
+  assert.ok(jump());
+  assert.equal(target.querySelectorAll("h3#two-views").length, 1);
+  assert.match(target.textContent, /Start at 1 in each view/);
   await click("Replace with two paragraphs");
+  assert.match(target.textContent, /Start at 1 in each view/);
+  assert.match(target.textContent, /Mount fresh store/);
   assert.equal(value("Paragraphs"), "2");
   const snapshot = JSON.parse(target.querySelector("pre code").textContent);
   assert.equal(snapshot.blocks.length, 2);
@@ -89,6 +96,7 @@ try {
   assert.equal(target.querySelector('[aria-label="Live editor store"]'), null);
   assert.match(target.textContent, /Previous editor destroyed: yes/);
   assert.equal(button("Unmount component").disabled, true);
+  assert.equal(jump(), null);
   await click("Mount fresh store");
   await waitFor(() => value("Live store") === "ready");
   assert.equal(value("Paragraphs"), "1");
@@ -100,10 +108,12 @@ try {
   assert.match(target.querySelector('[role="alert"]').textContent, /Could not create the editor/);
   assert.equal(button("Replace with two paragraphs").disabled, true);
   assert.match(target.textContent, /Creation errors: 1/);
+  assert.equal(jump(), null);
   await click("Mount fresh store");
   await waitFor(() => value("Live store") === "ready");
   assert.equal(value("Paragraphs"), "1");
   assert.equal(target.querySelector('[role="alert"]'), null);
+  assert.ok(jump());
   const template = "demo_result.yml";
   const reportUrl = `https://github.com/veniameen/gotipe-svelte-store-example/issues/new?template=${template}`;
   const report = [...footer.querySelectorAll("a")].find((link) => link.textContent === "Report a demo result");
@@ -196,6 +206,20 @@ try {
   assert.equal(failed.editor, null);
   failed.destroy();
   results.push("Invalid schema reports the same VALIDATION_ERROR once through onError and the store.");
+
+  const typing = mount(Typing, { target });
+  await waitFor(() => target.querySelector(".notes .bold"));
+  const notes = target.querySelector('.notes[role="textbox"]');
+  assert.equal(notes.textContent.trim(), "Hello from Svelte.");
+  assert.equal(notes.querySelector("p[data-block-id]").dataset.blockType, "paragraph");
+  const bold = notes.querySelector(".bold");
+  assert.equal(bold.textContent, "Svelte");
+  assert.match(getComputedStyle(bold).fontWeight, /^(bold|700)$/);
+  assert.equal(notes.getAttribute("contenteditable"), "true");
+  await unmount(typing);
+  assert.equal(target.textContent, "");
+  assert.notEqual(notes.getAttribute("contenteditable"), "true");
+  results.push("Typing mounts one editable paragraph with visible bold marks and releases it on unmount.");
 
   await mkdir("output", { recursive: true });
   await writeFile("output/client.json", `${JSON.stringify({ passed: results.length, results, environment: "Svelte client runtime in jsdom; not native browser acceptance" }, null, 2)}\n`);

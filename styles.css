@@ -45,3 +45,4 @@ dt { font-weight: bold; }
 dd { margin: 0; }
 pre { max-height: var(--code-height); overflow: auto; padding: var(--space); border: var(--line) solid var(--border); border-radius: var(--radius); }
 footer { color: var(--muted); }
+.notes { border: var(--line) solid var(--border); border-radius: var(--radius); padding-inline: var(--space); }

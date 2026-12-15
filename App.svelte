@@ -39,7 +39,7 @@
 
 <section aria-labelledby="lifecycle-title">
   <h2 id="lifecycle-title">Try cleanup and recovery</h2>
-  <p>These controls discard the current document. A fresh mount starts with one paragraph.</p>
+  <p>These controls discard the current document. A fresh mount brings back the starting text.</p>
   <div class="controls">
     <button type="button" disabled={changing || !mounted} onclick={() => change("unmount")}>Unmount component</button>
     <button type="button" disabled={changing} onclick={() => change("valid")}>Mount fresh store</button>

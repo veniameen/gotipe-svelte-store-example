@@ -1,5 +1,5 @@
 name: Svelte demo result
-description: Share what happened when you tried the shared editor or ran into a problem.
+description: Share a typing, undo or shared store result.
 title: "[Svelte demo] "
 body:
   - type: markdown
@@ -24,10 +24,10 @@ body:
     attributes:
       label: What happened?
       description: |
-        If you changed the starting text in the Playground, include the initial count.
-        Add a paragraph in the first view and remove that view.
-        What count did the second view show immediately and after you clicked Add paragraph there?
-        If you stopped earlier or tried something else, describe that step instead.
+        For typing, what did the word look like before and after undo? Did it stay bold?
+        For the store, give the starting count and the two counts in the second view,
+        just after removing the first view and after adding another paragraph.
+        If you got stuck, describe that step instead. Use sample text only.
     validations:
       required: true
   - type: input
