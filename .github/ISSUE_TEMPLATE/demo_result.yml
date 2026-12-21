@@ -7,6 +7,7 @@ body:
       value: |
         This report will be public. Leave out private documents, credentials and customer data.
         You can report a working run, a different result or a step you could not complete.
+        For a question before installation, [ask for integration help](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=Svelte).
         For a security issue, [report it privately](https://github.com/veniameen/gotipe/security/advisories/new).
   - type: dropdown
     id: setup
@@ -24,8 +25,9 @@ body:
     attributes:
       label: What happened?
       description: |
-        For typing, what did the word look like before and after undo? Did it stay bold?
-        For the store, give the starting count and the two counts in the second view,
+        For your own app, what did you need to do and what happened? You can skip the demo counts.
+        For the typing demo, what did the word look like before and after undo? Did it stay bold?
+        For the store demo, give the starting count and the two counts in the second view,
         just after removing the first view and after adding another paragraph.
         If you got stuck, describe that step instead. Use sample text only.
     validations:

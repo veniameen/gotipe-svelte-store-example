@@ -17,8 +17,18 @@ assert.ok(readme.includes("(" + demoUrl + ")"));
 assert.match(readme, /\[Edit the code in Svelte Playground\]\[playground\]/);
 assert.match(readme, /\[edit the typing example in Svelte Playground\]\[typing\]/);
 assert.match(typing.querySelector("footer").textContent, /AI assistance/);
-const result = (doc) => doc.querySelector('footer a[href*="/issues/new?"]').href;
-assert.equal(result(typing), result(store));
+const demoForm = "https://github.com/veniameen/gotipe-svelte-store-example/issues/new?template=demo_result.yml";
+assert.ok(readme.includes(`[Report a demo result](${demoForm})`));
+for (const [page, title] of [[store, "Svelte shared store"], [typing, "Svelte typing and undo"]]) {
+  const help = "https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=" +
+    encodeURIComponent(title);
+  const routes = [...page.querySelectorAll('footer a[href*="/issues/new?"]')];
+  assert.deepEqual(routes.map((link) => link.href).sort(), [demoForm, help].sort(), title);
+  const link = routes.find((entry) => entry.href === help);
+  assert.match(link.textContent, /your (?:own )?Svelte app/i);
+  assert.match(link.closest("p").textContent, /public/i);
+  assert.ok(readme.includes(`](${help})`));
+}
 
 function decode(link) {
   const url = new URL(link);
@@ -62,5 +72,8 @@ async function checkProject(page, entry, sources, pattern) {
 
 await checkProject(store, "App.svelte", ["StoreExample.svelte", "SharedStoreView.svelte", "styles.css"], /^\[playground\]: (\S+)$/gm);
 await checkProject(typing, "Typing.svelte", ["Notes.svelte", "styles.css"], /^\[typing\]: (\S+)$/gm);
-assert.match(await read(".github/ISSUE_TEMPLATE/demo_result.yml"), /^ +- Svelte Playground$/m);
+const form = await read(".github/ISSUE_TEMPLATE/demo_result.yml");
+assert.match(form, /^ +- Svelte Playground$/m);
+assert.match(form, /^ +- My own Svelte app$/m);
+assert.ok(form.includes("https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=Svelte)"));
 console.log("Playground links decode to the same Svelte sources, license and pinned package imports.");

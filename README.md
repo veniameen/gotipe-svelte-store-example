@@ -89,6 +89,20 @@ The form is public. Leave out private documents and credentials.
 The static page explains the store and links to the guide and report form before
 the component mounts. With JavaScript disabled, the video remains available.
 
+## Check your own Svelte app
+
+You can ask before installing. One sentence about the behavior you need is enough.
+Both links open public GitHub forms. Leave out private code, documents and credentials.
+
+- [Sharing a store between panels](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=Svelte%20shared%20store).
+  In a local preview, open a disposable note. Close one panel while the parent
+  stays mounted. Edit the note in the remaining panel, then reopen the first.
+  Did the edit reach both panels? If the second panel stopped updating, check
+  which component called `store.destroy()`.
+- [Typing and undo](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=Svelte%20typing%20and%20undo).
+  Try an edit inside a formatted word with your renderer. Undo it once.
+  Which letters and formatting came back?
+
 ## The integration point
 
 `StoreExample.svelte` deliberately includes the one-time read:
