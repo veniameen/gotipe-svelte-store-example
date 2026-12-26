@@ -230,6 +230,10 @@ try {
   assert.notEqual(notes.getAttribute("contenteditable"), "true");
   results.push("Typing mounts one editable paragraph with visible bold marks and releases it on unmount.");
 
+  const { testPanel } = await import("./test/panel.mjs");
+  await testPanel();
+  results.push("The standalone panel check catches stale counts, a leaked listener, double cleanup and premature destruction.");
+
   await mkdir("output", { recursive: true });
   await writeFile("output/client.json", `${JSON.stringify({ passed: results.length, results, environment: "Svelte client runtime in jsdom; not native browser acceptance" }, null, 2)}\n`);
   console.log(results.join("\n"));

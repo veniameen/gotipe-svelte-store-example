@@ -6,6 +6,9 @@ live store updates and cleanup. A second example lets you type in a paragraph an
 [Open the live demo](https://veniameen.github.io/gotipe-svelte-store-example/) or
 [watch two views share one editor (17-second video)](https://veniameen.github.io/gotipe-svelte-store-example/media/shared-store.mp4).
 
+Already have a Svelte panel? [Test it against ten unmounts and returns](#test-a-panel-in-your-app)
+with a disposable editor, then check undo and redo.
+
 ## Try a Svelte 5 rich text editor
 
 [Open the typing demo](https://veniameen.github.io/gotipe-svelte-store-example/typing.html)
@@ -104,6 +107,53 @@ Both links open public GitHub forms. Leave out private code, documents and crede
 - [Typing and undo](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=Svelte%20typing%20and%20undo).
   Try an edit inside a formatted word with your renderer. Undo it once.
   Which letters and formatting came back?
+
+## Test a panel in your app
+
+A panel can show the right number when it reopens and still miss the next edit.
+To check that case, copy [check-panel.mjs](./check-panel.mjs) and the [MIT notice](./LICENSE)
+into your test directory. The helper uses Svelte 5, `@gotipe/core` and `@gotipe/svelte`.
+It creates its own in-memory note. Use a panel that reads a `store` prop and
+shows a paragraph count. Keep any application saving or network hooks off for this test.
+
+For example, if your panel is `Outline.svelte` and renders the count as
+`<span data-count>1</span>`, save this as `outline.test.js` beside it. Use a Vitest project
+with the Svelte plugin, a DOM environment such as jsdom and the Svelte
+browser runtime. In a separate client test config, set `resolve.conditions`
+to `["browser"]` if Vitest resolves Svelte's server runtime.
+
+```js
+import { test, expect } from "vitest";
+import Outline from "./Outline.svelte";
+import { checkPanel } from "./check-panel.mjs";
+
+test("the outline follows the same editor after reopening", async () => {
+  const result = await checkPanel(Outline, {
+    props: { heading: "Outline" },
+    readCount: (root) => Number(root.querySelector("[data-count]").textContent),
+  });
+  expect(result.paragraphs).toBe(21);
+});
+```
+
+Change the import, props and selector to match your panel. Omit `readCount` if
+the first `<output>` contains just the number. Run `npx vitest run outline.test.js`
+from your project with Vitest installed.
+
+The owner adds one paragraph with the panel open and another while it is closed.
+After ten returns, undo takes the count from 21 to 20 and redo restores 21.
+The helper checks the displayed count after a Svelte tick, the editor identity
+and the panel's subscriptions through the supplied store. It doesn't inspect
+other event listeners, measure memory or test typing.
+
+If the editor died when the panel closed, move `store.destroy()` to the owner.
+If a subscription stayed active, return the unsubscribe function from
+[`$effect` as in the sample](./SharedStoreView.svelte). For a stale count,
+check that the panel reads `$store.state` or subscribes to changes.
+
+[Share what happened in your app](https://github.com/veniameen/gotipe/issues/new?template=integration_help.yml&title=Svelte%20shared%20store).
+What needed to keep working when one panel closed? Did it still work after
+reopening? One sentence is enough. The reply is public. Omit private code and data.
 
 ## The integration point
 
