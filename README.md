@@ -76,7 +76,9 @@ The GitHub Actions workflow runs the checks in copies too. Only the original
 5. From a fresh mount, click **Try two views of one editor**. Choose **Add paragraph** in
    the first view. Both counts reach 2. Choose **Remove first view**. The second
    view still shows 2. Choose **Add paragraph** in that view to reach 3.
-   **Restore first view** shows the same 3 paragraphs. **Unmount component** destroys the shared editor.
+   **Restore first view** shows the same 3 paragraphs. Repeat the two edits,
+   removing the first view between them. After restoring it, both counts should
+   be 5. **Unmount component** destroys the shared editor.
    To use this pattern in your app, see [Share one Svelte store between two views](https://gotipe.com/docs/frameworks/svelte-solid/?utm_source=github&utm_medium=referral&utm_campaign=svelte_shared_store#share-one-svelte-store-between-two-views).
 
 The hosted demo keeps its document in memory. Unmounting discards it.
@@ -127,6 +129,11 @@ the failed instance. Creation errors are separate from an editor that is still s
 The JavaScript engine is explicit. Initial strings and `setContent` strings are HTML,
 not Markdown. The store page displays read-only JSON. The separate typing page uses
 the same packages with its own renderer. Neither demo saves the document.
+
+[The client test](./test-client.mjs) repeats this cycle ten times. One paragraph
+plus two edits per cycle gives 21 paragraphs in both views. A separate instance
+of the same view counts its subscriptions and cleanups. Each time it leaves,
+the next edit must reach the surviving view without notifying the removed one.
 
 ## Package and checks
 

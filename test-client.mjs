@@ -137,42 +137,51 @@ try {
     view(name).querySelector("button").click();
     await tick();
   };
-  await edit("First view");
-  assert.equal(count("First view"), "2");
-  assert.equal(count("Second view"), "2");
-  await click("Remove first view");
-  assert.equal(view("First view"), null);
-  assert.equal(count("Second view"), "2");
-  assert.equal(store.editor, retired);
-  assert.equal(retired.isDestroyed, false);
-  await edit("Second view");
-  assert.equal(count("Second view"), "3");
-  assert.equal(store.state.blocks.length, 3);
-  await click("Restore first view");
-  assert.equal(count("First view"), "3");
-  assert.equal(count("Second view"), "3");
-  results.push("Two views share an editor. The survivor edits after its sibling unmounts and the restored view reads the latest count.");
-
-  // Exercise the real child through its public store prop and observe the
-  // exact manual subscription that must be released when it unmounts.
-  let deliveries = 0;
+  // Observe another instance of the same view to check its subscription
+  // directly. An edit after each removal must never reach a retired view.
+  let subscriptions = 0;
   let cleanups = 0;
+  let deliveries = 0;
   const observedStore = {
     subscribe(listener) {
+      subscriptions += 1;
       const off = store.subscribe((snapshot) => { deliveries += 1; listener(snapshot); });
       return () => { cleanups += 1; off(); };
     },
   };
-  const observer = mount(SharedStoreView, { target, props: { store: observedStore, name: "Observer" } });
-  await tick();
-  assert(deliveries > 0);
-  await unmount(observer);
-  assert.equal(cleanups, 1);
-  const before = deliveries;
-  await edit("Second view");
-  assert.equal(count("Second view"), "4");
-  assert.equal(deliveries, before);
-  results.push("Unmount unsubscribes its child exactly once. A later edit reaches the remaining view only.");
+  let paragraphs = 1;
+  for (let cycle = 1; cycle <= 10; cycle += 1) {
+    const observer = mount(SharedStoreView, { target, props: { store: observedStore, name: "Observer" } });
+    await tick();
+    assert.equal(subscriptions, cycle);
+    assert.equal(count("Observer"), String(paragraphs));
+    await edit("First view");
+    paragraphs += 1;
+    assert.equal(count("First view"), String(paragraphs));
+    assert.equal(count("Second view"), String(paragraphs));
+    assert.equal(count("Observer"), String(paragraphs));
+
+    await click("Remove first view");
+    assert.equal(view("First view"), null);
+    assert.equal(count("Second view"), String(paragraphs));
+    assert.equal(store.editor, retired);
+    assert.equal(retired.isDestroyed, false);
+    await unmount(observer);
+    assert.equal(cleanups, cycle);
+    const before = deliveries;
+    await edit("Second view");
+    paragraphs += 1;
+    assert.equal(count("Second view"), String(paragraphs));
+    assert.equal(store.state.blocks.length, paragraphs);
+    assert.equal(deliveries, before);
+
+    await click("Restore first view");
+    assert.equal(store.editor, retired);
+    assert.equal(count("First view"), String(paragraphs));
+    assert.equal(count("Second view"), String(paragraphs));
+  }
+  results.push("Ten sibling remounts keep the same editor. Both views agree after every survivor edit.");
+  results.push("Each observer unsubscribes exactly once and receives no edits after unmount.");
 
   const observed = [];
   const off = store.subscribe((state) => observed.push(state));
